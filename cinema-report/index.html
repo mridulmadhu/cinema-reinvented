@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Movie Theatres Are Reinventing the Cinema Experience</title>
+
+  <!-- Three.js r128 for 3D Pixar Auditorium & Canyon Flight Scenes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. UNIFIED TYPOGRAPHY & EDITORIAL NOIR DESIGN TOKENS
+       ========================================================================== */
+    @font-face {
+      font-family: 'Blend Serif';
+      src: local('Blend Serif'),
+           local('BlendSerif'),
+           local('Blend-Serif'),
+           url('./fonts/Blend-Serif.woff2') format('woff2'),
+           url('./fonts/Blend-Serif.otf') format('opentype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'HelveticaCustom';
+      src: local('Helvetica'),
+           local('Helvetica Regular'),
+           local('Helvetica-Regular'),
+           local('Helvetica Normal'),
+           local('Helvetica Neue'),
+           local('HelveticaNeue'),
+           local('Helvetica LT Std'),
+           local('HelveticaLTStd-Roman'),
+           local('Helvetica Now Text'),
+           url('./fonts/Helvetica.woff2') format('woff2'),
+           url('./fonts/Helvetica.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'HelveticaCustom';
+      src: local('Helvetica Medium'),
+           local('Helvetica-Medium'),
+           local('Helvetica Neue Medium'),
+           local('HelveticaNeue-Medium'),
+           local('Helvetica LT Std Roman'),
+           local('Helvetica'),
+           url('./fonts/Helvetica-Medium.woff2') format('woff2'),
+           url('./fonts/Helvetica.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'HelveticaCustom';
+      src: local('Helvetica Bold'),
+           local('Helvetica-Bold'),
+           local('Helvetica Neue Bold'),
+           local('HelveticaNeue-Bold'),
+           local('Helvetica LT Std Bold'),
+           local('HelveticaLTStd-Bold'),
+           local('Helvetica Now Text Bold'),
+           url('./fonts/Helvetica-Bold.woff2') format('woff2'),
+           url('./fonts/Helvetica-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-noir: #0B0B0F;
+      --bg-deep: #121726;
+      --surface-seat: #172136;
+      --surface-card: #131824;
+      --surface-velvet: #211217;
+      --glass-noir: rgba(11, 11, 15, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.26);
+
+      --velvet-dark: #7A1620;
+      --velvet-bright: #A81E2C;
+      --laser-red: #FF2A36;
+      --gold-accent: #D9A84E;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: #D4D7E0;
+      --text-muted: #A6ACB8;
+
+      --font-heading: 'Blend Serif', Georgia, serif;
+      --font-body: 'HelveticaCustom', 'Helvetica', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body, button, input, select, nav, a, p, span, li, td, th, figcaption {
+      font-family: var(--font-body);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-noir);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body.laser-active,
+      body.laser-active * {
+        cursor: none !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 2px solid #FFFFFF;
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       2. FIXED TOP CHAPTER NAVIGATION BAR
+       ========================================================================== */
+    .chapter-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding: 0.85rem 1.75rem;
+      background: linear-gradient(180deg, rgba(9, 10, 14, 0.96) 0%, rgba(9, 10, 14, 0.8) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      position: relative;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+      padding-bottom: 5px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible,
+    .nav-links a.is-active {
+      color: var(--text-primary);
+    }
+
+    .nav-links a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      width: var(--section-progress, 0%);
+      background: linear-gradient(90deg, var(--velvet-bright) 0%, var(--laser-red) 100%);
+      box-shadow: 0 0 8px rgba(255, 42, 54, 0.75);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .reduce-motion-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .reduce-motion-btn:hover {
+      border-color: rgba(255, 255, 255, 0.55);
+      color: var(--text-primary);
+    }
+
+    .reduce-motion-btn[aria-pressed="true"] {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       3. SHARED EDITORIAL SECTION CHROME & MONOCHROME TEXT SYSTEM
+       ========================================================================== */
+    .report-section {
+      position: relative;
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-noir);
+      overflow-x: clip;
+    }
+
+    .crimson-bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .crimson-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(68px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    #opening {
+      background: #090A0E;
+    }
+
+    #section-technology .tech-sticky-stage {
+      background:
+        radial-gradient(circle at -4% 48%, rgba(122, 22, 32, 0.55) 0%, transparent 44%),
+        radial-gradient(circle at 104% 48%, rgba(122, 22, 32, 0.55) 0%, transparent 44%),
+        linear-gradient(160deg, #0B0B0F 0%, #190C10 100%);
+    }
+
+    #section-technology .tech-closing-block {
+      position: relative;
+      z-index: 4;
+    }
+
+    #section-jpost,
+    #section-design {
+      background: linear-gradient(150deg, #170C10 0%, #0B0B0F 100%);
+    }
+
+    #section-business {
+      background: linear-gradient(165deg, #1D0B10 0%, #0B0B0F 100%);
+    }
+
+    #section-history .sticky-time-theatre {
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(122, 22, 32, 0.5) 0%, transparent 56%),
+        linear-gradient(180deg, #12090C 0%, #0B0B0F 100%);
+    }
+
+    #section-history .history-closing-block {
+      position: relative;
+      z-index: 4;
+    }
+
+    #section-sources {
+      background: linear-gradient(180deg, #0B0B0F 0%, #190C10 100%);
+    }
+
+    .section-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 5.5rem 1.5rem 5.5rem;
+      position: relative;
+      z-index: 4;
+    }
+
+    .section-eyebrow {
+      display: none !important;
+    }
+
+    .section-eyebrow-dot {
+      display: none;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      font-weight: 600;
+      line-height: 1.12;
+      color: #FFFFFF;
+      margin-bottom: 1.35rem;
+    }
+
+    .editorial-grid {
+      display: block;
+      margin-bottom: 2.4rem;
+    }
+
+    .editorial-grid::after {
+      content: '';
+      display: table;
+      clear: both;
+    }
+
+    .editorial-grid .media-photo-card {
+      float: right;
+      width: min(44%, 430px);
+      margin: 0.25rem 0 1.35rem 2.25rem;
+    }
+
+    .editorial-copy {
+      display: block;
+    }
+
+    .editorial-copy p {
+      font-size: clamp(0.95rem, 1.08vw, 1.04rem);
+      line-height: 1.72;
+      color: #FFFFFF;
+      margin-bottom: 1.1rem;
+    }
+
+    .editorial-copy p:last-child {
+      margin-bottom: 0;
+    }
+
+    .inline-strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .inline-jump-link {
+      color: #FFFFFF;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+      padding-bottom: 1px;
+      transition: opacity 0.2s ease;
+    }
+
+    .inline-jump-link:hover {
+      opacity: 0.82;
+    }
+
+    .next-section-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--velvet-dark) 0%, var(--velvet-bright) 100%);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.74rem 1.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(122, 22, 32, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .next-section-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(168, 30, 44, 0.56);
+    }
+
+    .prev-jump-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .prev-jump-link:hover {
+      color: #FFFFFF;
+    }
+
+    .section-continue-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Credited Photo Slot Card */
+    .media-photo-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+
+    .mini-pill-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .mini-pill-btn:hover {
+      border-color: #FFFFFF;
+    }
+
+    /* Option C — Midnight IMAX Blur applied to cards & boxes */
+    .tech-narrative-card,
+    .media-photo-card,
+    .pillar-card,
+    .diagram-panel,
+    .inspector-box,
+    .kpi-card,
+    .era-story-card,
+    .featured-popcorn-strip,
+    .news-card {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(38, 62, 107, 0.46) 0%, transparent 60%),
+        radial-gradient(circle at 86% 84%, rgba(122, 22, 32, 0.28) 0%, transparent 56%),
+        linear-gradient(155deg, rgba(16, 26, 46, 0.94) 0%, rgba(11, 14, 24, 0.96) 100%) !important;
+      border: 1px solid rgba(110, 155, 225, 0.24) !important;
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .media-photo-card:hover,
+    .pillar-card:hover,
+    .kpi-card:hover,
+    .featured-popcorn-strip:hover,
+    .news-card:hover {
+      border-color: rgba(145, 190, 255, 0.55) !important;
+    }
+
+    /* ==========================================================================
+       4. SECTION 0: LOCKED V1 OPENING HERO (3D AUDITORIUM + BLACK/CHARCOAL TEXT)
+       ========================================================================== */
+    .opening-section {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #openingTheatreCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .opening-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 46%, transparent 48%, rgba(9, 10, 14, 0.62) 100%);
+    }
+
+    .opening-overlay-card {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      width: min(52vw, 540px);
+      text-align: center;
+      color: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+      padding: 0.4rem 0.9rem;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .opening-section.is-revealed .opening-overlay-card {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hero-h1 {
+      font-family: 'Blend Serif', Georgia, serif;
+      font-size: clamp(1.05rem, 2.05vw, 1.65rem);
+      line-height: 1.12;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 0.4rem;
+      text-shadow: none;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.7rem, 0.95vw, 0.84rem);
+      font-weight: 600;
+      line-height: 1.35;
+      color: #2A2A32;
+      margin: 0 auto 0.38rem;
+      text-shadow: none;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.64rem, 0.8vw, 0.74rem);
+      line-height: 1.42;
+      color: #3A3A44;
+      max-width: 470px;
+      margin: 0 auto 0.65rem;
+      text-shadow: none;
+    }
+
+    .opening-overlay-card .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #7A1620;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: clamp(0.68rem, 0.8vw, 0.74rem);
+      font-weight: 700;
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #4A0C12;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .opening-overlay-card .hero-cta:hover {
+      background: #A81E2C;
+      transform: translateY(-2px);
+    }
+
+    .opening-replay-chip {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 15;
+      background: var(--glass-noir);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .opening-replay-chip:hover {
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       5. SECTION 1: THE TECHNOLOGY (SCROLL-DRIVEN CORNER EXPANSION)
+       ========================================================================== */
+    .tech-scroll-track {
+      position: relative;
+      height: 480vh;
+      background: #08090D;
+    }
+
+    .tech-sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 45%, #151A28 0%, #08090D 75%);
+    }
+
+    #waterSprayOuterCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 44;
+    }
+
+    .expanding-cinema-screen {
+      position: relative;
+      width: 44vw;
+      height: 46vh;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82);
+      overflow: hidden;
+      background: #101726;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #techSceneCanvas,
+    #techFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #techSceneCanvas { z-index: 1; }
+    #techFxCanvas { z-index: 4; pointer-events: none; }
+
+    #techCustomPhoto {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      display: none;
+      transition: transform 0.2s ease-out;
+    }
+
+    #techCustomPhoto.is-active {
+      display: block;
+    }
+
+    .screenx-wing-seam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+      transition: opacity 0.25s ease;
+    }
+
+    .screenx-wing-seam.left {
+      left: 0;
+      border-right: 1.5px dashed rgba(255, 255, 255, 0.48);
+      background: linear-gradient(90deg, rgba(11, 11, 15, 0.45) 0%, transparent 100%);
+    }
+
+    .screenx-wing-seam.right {
+      right: 0;
+      border-left: 1.5px dashed rgba(255, 255, 255, 0.48);
+      background: linear-gradient(270deg, rgba(11, 11, 15, 0.45) 0%, transparent 100%);
+    }
+
+    .wing-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(11, 11, 15, 0.78);
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .scale-badge {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 8;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(11, 11, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .standard-ref-outline {
+      position: absolute;
+      border: 1.5px dashed rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 6px 8px;
+    }
+
+    .standard-ref-outline.is-visible {
+      opacity: 1;
+    }
+
+    .standard-ref-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(11, 11, 15, 0.84);
+      padding: 0.18rem 0.48rem;
+      border-radius: 4px;
+    }
+
+    .tech-narrative-card {
+      position: relative;
+      z-index: 6;
+      max-width: 580px;
+      margin: 0 1rem;
+      padding: 1.15rem 1.4rem;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(38, 62, 107, 0.24) 0%, transparent 62%),
+        radial-gradient(circle at 86% 82%, rgba(122, 22, 32, 0.22) 0%, transparent 58%),
+        rgba(11, 14, 24, 0.34) !important;
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stage-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .stage-heading {
+      font-family: var(--font-heading);
+      font-size: clamp(1.3rem, 2.5vw, 1.95rem);
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .stage-body {
+      font-size: clamp(0.84rem, 1vw, 0.94rem);
+      line-height: 1.56;
+      color: #FFFFFF;
+    }
+
+    .stage-spec {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .fx-toggle-bar {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .fx-toggle-bar.is-visible {
+      display: flex;
+    }
+
+    .fx-chip-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.26rem 0.62rem;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .fx-chip-btn.is-on {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .tech-seat-silhouettes {
+      position: absolute;
+      bottom: -8px;
+      left: -4%;
+      right: -4%;
+      height: 54px;
+      z-index: 9;
+      pointer-events: none;
+      background-image: radial-gradient(circle at 50% 100%, #141C30 22px, transparent 23px);
+      background-size: 56px 38px;
+      background-position: bottom center;
+    }
+
+    .format-hud {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 50;
+      background: var(--glass-noir);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.78rem 0.95rem;
+      min-width: 248px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .format-hud.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .hud-format-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .hud-ratio {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hud-step-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
+    }
+
+    .hud-step-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 0.34rem 0.35rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .hud-step-btn.is-active {
+      background: linear-gradient(135deg, var(--velvet-dark), var(--velvet-bright));
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .hud-tools {
+      display: flex;
+      gap: 0.38rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-tool-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.67rem;
+      padding: 0.32rem 0.48rem;
+      border-radius: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .hud-tool-btn:hover,
+    .hud-tool-btn.is-active {
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .tech-closing-block {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 5rem;
+    }
+
+    /* ==========================================================================
+       6. SECTION 2: THE EXPERIENCE (JERUSALEM POST)
+       ========================================================================== */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .pillar-card {
+      background: linear-gradient(155deg, #1A243B 0%, #101522 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 1.25rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .pillar-card.is-velvet {
+      background: linear-gradient(155deg, #31151D 0%, #170D11 100%);
+    }
+
+    .pillar-kicker {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .pillar-title {
+      font-family: var(--font-heading);
+      font-size: 1.22rem;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .pillar-text {
+      font-size: 0.83rem;
+      line-height: 1.54;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       7. SECTION 3: THE BUSINESS (TICKET TEAR & 3-TICKET DRIFT)
+       ========================================================================== */
+    .business-section {
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .business-section.is-locked {
+      max-height: 78vh;
+      min-height: 520px;
+      overflow: hidden;
+    }
+
+    #businessRevealCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    .business-article-shell {
+      transition: filter 0.6s ease, opacity 0.6s ease;
+    }
+
+    .business-article-shell.is-obscured {
+      filter: blur(11px) brightness(0.68);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .ticket-gate-inline {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(5.5rem, 11vh, 7.5rem) 1rem 2rem;
+      background: radial-gradient(circle at 50% 25%, rgba(11, 11, 15, 0.48) 0%, rgba(11, 11, 15, 0.84) 100%);
+      transition: opacity 0.45s ease;
+    }
+
+    .ticket-gate-inline.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ticket-prompt-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.45rem, 3vw, 2.2rem);
+      color: #FFFFFF;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .ticket-gate-inline.is-tearing .tear-seam-glow,
+    .ticket-gate-inline.is-hidden .tear-seam-glow {
+      opacity: 0;
+      visibility: hidden;
+      display: none;
+    }
+
+    .ticket-stage-3d {
+      position: relative;
+      width: min(520px, 90vw);
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+      transform-style: preserve-3d;
+    }
+
+    .ticket-back-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: opacity 0.4s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ticket-back-layer.back-two {
+      z-index: 1;
+      background: linear-gradient(135deg, #161F34 0%, #0D121F 100%);
+      transform: translate3d(16px, 12px, -30px) rotate(1deg);
+      animation: ticketDriftTwo 6.2s ease-in-out infinite alternate;
+    }
+
+    .ticket-back-layer.back-one {
+      z-index: 2;
+      background: linear-gradient(135deg, #2B131A 0%, #140B0E 100%);
+      transform: translate3d(8px, 6px, -15px) rotate(0deg);
+      animation: ticketDriftOne 5.0s ease-in-out infinite alternate;
+    }
+
+    @keyframes ticketDriftOne {
+      0% { transform: translate3d(6px, 6px, -15px) rotate(-1.6deg); }
+      100% { transform: translate3d(14px, 0px, -15px) rotate(2.2deg); }
+    }
+
+    @keyframes ticketDriftTwo {
+      0% { transform: translate3d(14px, 12px, -30px) rotate(0.4deg); }
+      100% { transform: translate3d(24px, 3px, -30px) rotate(3.8deg); }
+    }
+
+    @keyframes ticketDriftFront {
+      0% { transform: translate3d(0px, 0px, 24px) rotate(-5.2deg); }
+      100% { transform: translate3d(-4px, -6px, 24px) rotate(-3.4deg); }
+    }
+
+    .ticket-gate-inline.is-tearing .ticket-back-layer,
+    .ticket-gate-inline.is-tearing .cinema-ticket-btn {
+      animation: none;
+    }
+
+    .ticket-gate-inline.is-tearing .ticket-back-layer {
+      opacity: 0;
+    }
+
+    .cinema-ticket-btn {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: stretch;
+      transform: translate3d(0, 0, 24px) rotate(-5deg);
+      transform-style: preserve-3d;
+      will-change: transform;
+      animation: ticketDriftFront 4.4s ease-in-out infinite alternate;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.78));
+    }
+
+    .ticket-stage-3d.is-hovering .ticket-back-layer,
+    .ticket-stage-3d.is-hovering .cinema-ticket-btn {
+      animation: none;
+    }
+
+    .ticket-half {
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .tear-seam-glow {
+      width: 2px;
+      height: 86%;
+      align-self: center;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(242, 210, 139, 0.85) 0px,
+        rgba(242, 210, 139, 0.85) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .ticket-gate-inline.is-tearing .ticket-half.left-half {
+      transform: translate(-36px, 28px) rotate(-14deg);
+      opacity: 0;
+    }
+
+    .ticket-gate-inline.is-tearing .ticket-half.right-half {
+      transform: translate(36px, -20px) rotate(16deg);
+      opacity: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .kpi-card {
+      border-radius: 16px;
+      padding: 1.25rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .kpi-eyebrow {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .kpi-number {
+      font-family: var(--font-heading);
+      font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .kpi-detail {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #FFFFFF;
+    }
+
+    .kpi-badge {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 0.2rem;
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    /* Section 4: History */
+    .history-scroll-track {
+      position: relative;
+      height: 360vh;
+    }
+
+    .sticky-time-theatre {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 4.5rem 1.25rem 2rem;
+    }
+
+    .era-timeline-bar {
+      position: relative;
+      z-index: 6;
+      width: min(980px, 94vw);
+    }
+
+    .era-track-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.45rem;
+    }
+
+    .era-step-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 0.45rem 0.35rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .era-step-btn.is-active {
+      background: linear-gradient(135deg, var(--velvet-dark), var(--velvet-bright));
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .era-year-txt {
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .era-name-txt {
+      font-size: 0.62rem;
+      opacity: 0.85;
+    }
+
+    .screen-assembly {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      perspective: 960px;
+      transform-style: preserve-3d;
+    }
+
+    .history-side-wing {
+      width: 0;
+      height: 215px;
+      opacity: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2D141C 0%, #162038 100%);
+      border: 1px solid rgba(217, 168, 78, 0.45);
+      transition:
+        width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s ease,
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .history-side-wing.left {
+      transform-origin: right center;
+      transform: rotateY(58deg);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .history-side-wing.right {
+      transform-origin: left center;
+      transform: rotateY(-58deg);
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .screen-assembly.is-screenx .history-side-wing {
+      width: 145px;
+      opacity: 0.94;
+    }
+
+    .screen-assembly.is-screenx .history-side-wing.left {
+      transform: rotateY(32deg);
+    }
+
+    .screen-assembly.is-screenx .history-side-wing.right {
+      transform: rotateY(-32deg);
+    }
+
+    .morphing-cinema-screen {
+      position: relative;
+      width: 290px;
+      height: 218px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.45s ease, height 0.45s ease, border-radius 0.45s ease;
+    }
+
+    #eraVisualCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen-inner-hud {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 0.75rem 1rem;
+      background: rgba(11, 11, 15, 0.58);
+      border-radius: 10px;
+    }
+
+    .screen-era-year {
+      font-family: var(--font-heading);
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 700;
+    }
+
+    .screen-era-format {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .era-story-card {
+      width: min(980px, 94vw);
+      border-radius: 16px;
+      padding: 1.15rem 1.4rem;
+      display: grid;
+      grid-template-columns: 1.5fr 0.8fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .featured-popcorn-strip {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      border-radius: 18px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 1.5rem;
+    }
+
+    .featured-media-pane {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      background: radial-gradient(circle at 50% 42%, rgba(242, 210, 139, 0.2), transparent 65%), #101420;
+    }
+
+    .featured-content-pane {
+      padding: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .articles-four-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .news-card {
+      border-radius: 16px;
+      padding: 1.15rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.2s ease;
+    }
+
+    .news-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .audio-dock {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--glass-noir);
+      border: 1px solid var(--border-subtle);
+      padding: 0.4rem 0.55rem;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .dock-btn.is-on {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    #popcornBurstCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .laser-dot,
+    .laser-bloom,
+    .popcorn-cursor,
+    .ticket-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .laser-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--laser-red);
+      box-shadow: 0 0 10px var(--laser-red);
+    }
+
+    .laser-bloom {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 42, 54, 0.45);
+    }
+
+    .popcorn-cursor,
+    .ticket-cursor {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+      transition: opacity 0.15s ease;
+    }
+
+    body.popcorn-cursor-active .laser-dot,
+    body.popcorn-cursor-active .laser-bloom,
+    body.ticket-cursor-active .laser-dot,
+    body.ticket-cursor-active .laser-bloom {
+      opacity: 0 !important;
+    }
+
+    body.popcorn-cursor-active .popcorn-cursor {
+      opacity: 1 !important;
+    }
+
+    body.ticket-cursor-active .ticket-cursor {
+      opacity: 1 !important;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--glass-noir);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .era-track-grid { grid-template-columns: repeat(3, 1fr); }
+      .era-story-card, .featured-popcorn-strip, .pillars-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="laser-active">
+  <!-- Custom Pointers & Global FX Canvases -->
+  <div id="laserDot" class="laser-dot" aria-hidden="true"></div>
+  <div id="laserBloom" class="laser-bloom" aria-hidden="true"></div>
+  <div id="popcornCursor" class="popcorn-cursor" aria-hidden="true">🍿</div>
+  <div id="ticketCursor" class="ticket-cursor" aria-hidden="true">🎟️</div>
+  <canvas id="waterSprayOuterCanvas" aria-hidden="true"></canvas>
+  <canvas id="businessRevealCanvas" aria-hidden="true"></canvas>
+  <canvas id="popcornBurstCanvas" aria-hidden="true"></canvas>
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Fixed Top Chapter Navigation -->
+  <header class="chapter-nav" aria-label="Chapter Navigation">
+    <nav aria-label="Report Sections">
+      <ul class="nav-links">
+        <li><a href="#opening">Intro</a></li>
+        <li><a href="#section-technology">The Technology</a></li>
+        <li><a href="#section-jpost">The Experience</a></li>
+        <li><a href="#section-business">The Business</a></li>
+        <li><a href="#section-history">The History</a></li>
+        <li><a href="#section-sources">Related Articles</a></li>
+      </ul>
+    </nav>
+    <button id="reduceMotionBtn" class="reduce-motion-btn" type="button" aria-pressed="false">
+      Reduce Motion: Off
+    </button>
+  </header>
+
+  <!-- SECTION 0: LOCKED V1 OPENING 3D THEATRE -->
+  <section id="opening" class="opening-section">
+    <canvas id="openingTheatreCanvas" aria-label="3D Cinema Auditorium Reveal"></canvas>
+    <div class="opening-vignette" aria-hidden="true"></div>
+
+    <div class="opening-overlay-card">
+      <h1 class="hero-h1">How Movie Theatres Are Reinventing the Cinema Experience</h1>
+      <p class="hero-sub">From 270-degree screens and motion seats to luxury dining halls, cinemas are transforming how audiences feel a film.</p>
+      <p class="hero-lead">With streaming platforms delivering thousands of titles straight to living rooms, theatres are shifting from projecting films to selling something impossible to recreate at home.</p>
+      <a href="#section-technology" class="hero-cta">Explore The Technology &darr;</a>
+    </div>
+
+    <button id="replayOpeningBtn" type="button" class="opening-replay-chip">&#8634; Replay 3D Reveal</button>
+  </section>
+
+  <!-- SECTION 1: THE TECHNOLOGY -->
+  <section id="section-technology" class="report-section">
+    <div id="techScrollTrack" class="tech-scroll-track">
+      <div class="tech-sticky-stage">
+        <div id="expandingScreen" class="expanding-cinema-screen">
+          <canvas id="techSceneCanvas"></canvas>
+          <img id="techCustomPhoto" alt="Custom uploaded cinema format preview" />
+          <div id="wingLeft" class="screenx-wing-seam left"><span class="wing-label">Left Wall</span></div>
+          <div id="wingRight" class="screenx-wing-seam right"><span class="wing-label">Right Wall</span></div>
+          <div id="scaleBadge" class="scale-badge">1.85:1 Standard</div>
+          <div id="standardRefOutline" class="standard-ref-outline"><span class="standard-ref-tag">Standard Frame</span></div>
+          <canvas id="techFxCanvas"></canvas>
+
+          <div class="tech-narrative-card">
+            <span id="stageEyebrow" class="stage-eyebrow">Stage 01 · Baseline</span>
+            <h2 id="stageHeading" class="stage-heading">Standard Digital Auditorium</h2>
+            <p id="stageBody" class="stage-body">A single flat digital canvas with surround sound—now challenged by multi-sensory and panoramic auditorium formats.</p>
+            <div id="stageSpec" class="stage-spec">Aspect Ratio: 1.85:1</div>
+            <div id="fxToggleBar" class="fx-toggle-bar">
+              <button type="button" class="fx-chip-btn is-on" data-fx="motion" aria-pressed="true">Motion</button>
+              <button type="button" class="fx-chip-btn is-on" data-fx="water" aria-pressed="true">Water Spray</button>
+              <button type="button" class="fx-chip-btn is-on" data-fx="fog" aria-pressed="true">Fog</button>
+              <button type="button" class="fx-chip-btn is-on" data-fx="wind" aria-pressed="true">Wind</button>
+            </div>
+          </div>
+        </div>
+        <div id="techSeatSilhouettes" class="tech-seat-silhouettes" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="formatHud" class="format-hud">
+      <div class="hud-header">
+        <span id="hudFormatName" class="hud-format-name">Standard</span>
+        <span id="hudRatio" class="hud-ratio">1.85:1</span>
+      </div>
+      <div class="hud-step-pills">
+        <button type="button" class="hud-step-btn is-active" data-jump="0">Std</button>
+        <button type="button" class="hud-step-btn" data-jump="1">4DX</button>
+        <button type="button" class="hud-step-btn" data-jump="2">ScreenX</button>
+        <button type="button" class="hud-step-btn" data-jump="3">IMAX</button>
+      </div>
+      <div class="hud-tools">
+        <button type="button" id="cropToggleBtn" class="hud-tool-btn" aria-pressed="false">Std Outline</button>
+        <button type="button" id="uploadTechPhotoBtn" class="hud-tool-btn">Test Photo</button>
+        <input type="file" id="techPhotoInput" accept="image/*" hidden />
+      </div>
+    </div>
+
+    <div class="section-inner tech-closing-block">
+      <div class="section-continue-row">
+        <a href="#opening" class="prev-jump-link">&uarr; Back to Opening</a>
+        <a href="#section-jpost" class="next-section-btn">Continue to The Experience &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE EXPERIENCE (REPORTING FROM THE JERUSALEM POST) -->
+  <section id="section-jpost" class="report-section">
+    <div class="section-inner">
+      <h2 class="section-title">Beyond the Screen: Comfort, Dining &amp; Community</h2>
+      <div class="editorial-copy">
+        <p>
+          As reported by <a href="https://www.jpost.com/consumerism/article-888463" target="_blank" rel="noopener noreferrer" class="inline-jump-link">The Jerusalem Post</a>, modern movie theatres are competing with home streaming by transforming the entire night out. Rather than packing rows with narrow seats, renovated auditoriums are installing plush, wide recliners with generous legroom and adjustable headrests paired with sharper laser projection and spatial sound.
+        </p>
+        <p>
+          Hospitality now plays a central role before the trailers even start. Concession stands are expanding beyond popcorn and soda into restaurant-style menus—such as pizza, chicken with fries, and full meals—while mobile apps let guests reserve exact seats in advance, scan digital tickets, earn loyalty perks, and pre-order food to skip lobby queues entirely.
+        </p>
+        <p>
+          At the same time, theatres are repositioning themselves as social destinations—hosting fan marathons, filmmaker Q&amp;As, trivia nights, and private gaming rooms that turn a screening into a shared community event impossible to recreate on a living-room couch.
+        </p>
+      </div>
+
+      <div class="pillars-grid" style="margin-top: 2rem;">
+        <div class="pillar-card">
+          <span class="pillar-kicker">Seating &amp; Projection</span>
+          <h3 class="pillar-title">Laser Screens &amp; Recliners</h3>
+          <p class="pillar-text">Fewer, wider seats with adjustable headrests paired with laser-sharp visuals and tuned spatial audio.</p>
+        </div>
+        <div class="pillar-card is-velvet">
+          <span class="pillar-kicker">Dining &amp; Mobile Flow</span>
+          <h3 class="pillar-title">Skip the Lobby Lines</h3>
+          <p class="pillar-text">Advance seat booking, mobile QR tickets, loyalty rewards, and app pre-ordering for hot full-meal menus.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-kicker">Social Hubs</span>
+          <h3 class="pillar-title">Events &amp; Private Suites</h3>
+          <p class="pillar-text">Fan marathons, Q&amp;As, trivia nights, and private gaming rooms designed to bring communities together.</p>
+        </div>
+      </div>
+
+      <div class="section-continue-row">
+        <a href="#section-technology" class="prev-jump-link">&larr; Back to The Technology</a>
+        <a href="#section-business" class="next-section-btn">Continue to The Business &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: THE BUSINESS (COMPACT WHILE LOCKED, 3-TICKET DRIFT & 3D HOVER) -->
+  <section id="section-business" class="report-section business-section is-locked">
+    <div id="ticketGate" class="ticket-gate-inline">
+      <h2 class="ticket-prompt-title">Tear the Ticket to Unleash the Box-Office Numbers</h2>
+      <div class="ticket-stage-3d" id="ticketStage3d">
+        <div class="ticket-back-layer back-two" aria-hidden="true"></div>
+        <div class="ticket-back-layer back-one" aria-hidden="true"></div>
+        <button id="cinemaTicketBtn" class="cinema-ticket-btn" type="button" aria-label="Tear ticket to reveal The Business section">
+          <div class="ticket-half left-half" style="flex:1.9;">
+            <svg viewBox="0 0 370 220" preserveAspectRatio="none" width="100%" height="100%">
+              <rect width="370" height="220" rx="14" fill="#7A1620" stroke="#D9A84E" stroke-width="4" />
+              <text x="32" y="50" fill="#F2D28B" font-size="11" font-weight="700" letter-spacing="3">ADMIT ONE · VIP PASS</text>
+              <text x="32" y="102" fill="#FFFFFF" font-family="Georgia, serif" font-size="30" font-weight="700">THE BUSINESS</text>
+              <text x="32" y="132" fill="#F2D28B" font-family="Georgia, serif" font-size="20" font-weight="600">OF IMMERSION</text>
+              <text x="32" y="178" fill="#FFFFFF" font-size="14" font-weight="700">US$497M GLOBAL (80 COUNTRIES)</text>
+            </svg>
+          </div>
+          <div class="tear-seam-glow" aria-hidden="true"></div>
+          <div class="ticket-half right-half" style="flex:1;">
+            <svg viewBox="0 0 190 220" preserveAspectRatio="none" width="100%" height="100%">
+              <rect width="190" height="220" rx="14" fill="#172136" stroke="#D9A84E" stroke-width="4" />
+              <text x="95" y="52" text-anchor="middle" fill="#D9A84E" font-size="10" font-weight="700" letter-spacing="2">SECTION 03</text>
+              <text x="95" y="110" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="28" font-weight="700">4DX</text>
+              <text x="95" y="134" text-anchor="middle" fill="#D4D7E0" font-size="10" font-weight="700" letter-spacing="2">SCREENX</text>
+              <text x="95" y="182" text-anchor="middle" fill="#F2D28B" font-size="9" letter-spacing="2">NO. 2026-03</text>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div id="businessArticleShell" class="section-inner business-article-shell is-obscured">
+      <h2 class="section-title">The High-Stakes Economics of Immersion</h2>
+      <div class="editorial-copy">
+        <p>Worldwide streaming subscriptions passed <span class="inline-strong">1.3 billion</span> in 2021, pushing cinema chains across the U.S., Europe, and India to bet on premium formats and concessions.</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><span class="kpi-eyebrow">Global · 2025</span><span class="kpi-number">US$497M</span><span class="kpi-detail">CJ 4DPlex 4DX &amp; ScreenX box office across 80 countries.</span><span class="kpi-badge">+32% YoY</span></div>
+        <div class="kpi-card"><span class="kpi-eyebrow">India · FY 2023–24</span><span class="kpi-number">₹1,958 Cr</span><span class="kpi-detail">PVR INOX F&amp;B revenue outpaced ticket sales (19%).</span><span class="kpi-badge">+21% YoY</span></div>
+        <div class="kpi-card"><span class="kpi-eyebrow">United States · 2023</span><span class="kpi-number">~US$50M</span><span class="kpi-detail">4DX domestic U.S. box office milestone.</span><span class="kpi-badge">101 Regal Screens</span></div>
+        <div class="kpi-card"><span class="kpi-eyebrow">Global Outlook · 2030</span><span class="kpi-number">£351B</span><span class="kpi-detail">Projected global immersive market (UK report, GBP).</span><span class="kpi-badge">vs. £98B in 2025</span></div>
+      </div>
+      <div class="section-continue-row">
+        <a href="#section-jpost" class="prev-jump-link">&larr; Back to The Experience</a>
+        <a href="#section-history" class="next-section-btn">Continue to The History &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: THE HISTORY -->
+  <section id="section-history" class="report-section">
+    <div id="historyScrollTrack" class="history-scroll-track">
+      <div class="sticky-time-theatre">
+        <nav class="era-timeline-bar" aria-label="Cinema History Eras">
+          <div id="eraTrackGrid" class="era-track-grid"></div>
+        </nav>
+
+        <div id="screenAssembly" class="screen-assembly">
+          <div class="history-side-wing left" aria-hidden="true">
+            <span>Left Wall</span>
+            <small style="opacity:0.75;">270&deg; Wing</small>
+          </div>
+          <div id="morphingScreen" class="morphing-cinema-screen">
+            <canvas id="eraVisualCanvas" aria-hidden="true"></canvas>
+            <div class="screen-inner-hud">
+              <div id="screenEraYear" class="screen-era-year">1891–1895</div>
+              <div id="screenEraFormat" class="screen-era-format">Kinetoscope &amp; Cinématographe</div>
+            </div>
+          </div>
+          <div class="history-side-wing right" aria-hidden="true">
+            <span>Right Wall</span>
+            <small style="opacity:0.75;">270&deg; Wing</small>
+          </div>
+        </div>
+
+        <div class="era-story-card">
+          <div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+              <span id="ratioPill" class="kpi-badge">Aspect Ratio: 1.33:1 (4:3)</span>
+              <span id="rivalPill" class="kpi-badge">Milestone: Public Projection</span>
+            </div>
+            <h2 id="eraStoryHeading" class="section-title" style="font-size:clamp(1.25rem,2.2vw,1.65rem);margin-bottom:0.4rem;">1891–1895: Moving Pictures Enter the Room</h2>
+            <p id="eraStoryParagraph" style="font-size:0.9rem;line-height:1.58;color:#FFFFFF;"></p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.55rem;">
+            <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-secondary);">Auditorium Architecture</div>
+            <div id="asideArchVal" style="font-size:0.86rem;font-weight:700;">Peep-Box Parlours &amp; Music Halls</div>
+            <button type="button" id="toggle1909Btn" class="mini-pill-btn" aria-pressed="false" style="align-self:flex-start;">1909 4:3 Outline</button>
+          </div>
+        </div>
+        <div id="ref1909Frame" class="standard-ref-outline" style="width:290px;height:218px;"><span class="standard-ref-tag">1909 4:3</span></div>
+      </div>
+    </div>
+    <div class="section-inner history-closing-block">
+      <div class="section-continue-row">
+        <a href="#section-business" class="prev-jump-link">&larr; Back to The Business</a>
+        <a href="#section-sources" class="next-section-btn">Continue to Related Articles &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: RELATED ARTICLES -->
+  <section id="section-sources" class="report-section">
+    <div class="section-inner">
+      <h2 class="section-title">Related Articles</h2>
+      <a id="popcornArticleStrip" class="featured-popcorn-strip" href="https://www.hindustantimes.com/business/beyond-popcorn-india-s-largest-cinema-chain-pvr-inox-s-new-growth-plan-101718510042243.html" target="_blank" rel="noopener noreferrer">
+        <div class="featured-media-pane"><span style="font-size:4rem;" aria-hidden="true">🍿</span></div>
+        <div class="featured-content-pane">
+          <span class="kpi-badge">Hindustan Times · India</span>
+          <h3 style="font-family:var(--font-heading);font-size:clamp(1.35rem,2.4vw,1.9rem);">Beyond Popcorn: PVR INOX's New Growth Plan</h3>
+          <p style="font-size:0.92rem;color:#D4D7E0;">How ₹1,958 crore in food and beverage sales outpaced ticket growth and sparked open mall food courts.</p>
+        </div>
+      </a>
+
+      <div class="articles-four-col-grid">
+        <a class="news-card" href="https://www.screendaily.com/features/how-cj-4dplex-is-transforming-the-cinema-experience-with-immersive-screenx-and-4dx-theatres/5215649.article" target="_blank" rel="noopener noreferrer">
+          <span class="kpi-badge">Screen Daily</span><strong>How CJ 4DPlex Is Transforming Cinema with ScreenX and 4DX</strong>
+        </a>
+        <a class="news-card" href="https://www.jpost.com/consumerism/article-888463" target="_blank" rel="noopener noreferrer">
+          <span class="kpi-badge">The Jerusalem Post</span><strong>How Movie Theatres Are Reinventing the Cinema Experience</strong>
+        </a>
+        <a class="news-card" href="https://www.foxbusiness.com/media/movie-theaters-bet-multi-sensory-experience-compete-streaming" target="_blank" rel="noopener noreferrer">
+          <span class="kpi-badge">Fox Business</span><strong>Movie Theaters Bet on Multi-Sensory Experience vs. Streaming</strong>
+        </a>
+        <a class="news-card" href="https://www.theguardian.com/culture/2025/sep/27/can-immersive-entertainment-live-up-to-hype-or-is-bubble-about-to-burst" target="_blank" rel="noopener noreferrer">
+          <span class="kpi-badge">The Guardian</span><strong>Can Immersive Entertainment Live Up to the Hype?</strong>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fixed Bottom-Right Audio & Voiceover Dock -->
+  <div class="audio-dock" role="region" aria-label="Audio Controls">
+    <button id="globalAudioBtn" class="dock-btn is-on" type="button" aria-pressed="true">♫ Audio</button>
+    <button id="globalVoBtn" class="dock-btn" type="button" aria-pressed="false"><span id="globalVoLabel">Voiceover</span></button>
+  </div>
+
+  <script>
+    // Shared UI & Audio State
+    let reduceMotion = false;
+    let isAudioOn = true;
+    let isVoOn = false;
+    let audioCtx = null;
+    let activeSectionId = 'opening';
+
+    const reduceMotionBtn = document.getElementById('reduceMotionBtn');
+    const globalAudioBtn = document.getElementById('globalAudioBtn');
+    const globalVoBtn = document.getElementById('globalVoBtn');
+    const globalVoLabel = document.getElementById('globalVoLabel');
+    const toastBanner = document.getElementById('toastBanner');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 2200);
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playFxTone(f1, f2, dur, vol, type = 'sine') {
+      if (!isAudioOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(f2, audioCtx.currentTime + dur);
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur + 0.03);
+      } catch (e) {}
+    }
+
+    function updateActiveSectionOnScroll() {
+      const ids = ['opening', 'section-technology', 'section-jpost', 'section-business', 'section-history', 'section-sources'];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.top <= window.innerHeight * 0.45 && r.bottom >= window.innerHeight * 0.25) {
+          activeSectionId = id;
+        }
+        const navLink = document.querySelector(`.nav-links a[href="#${id}"]`);
+        if (navLink) {
+          const total = Math.max(1, el.offsetHeight - window.innerHeight);
+          const pct = el.offsetHeight <= window.innerHeight
+            ? (r.top <= window.innerHeight * 0.45 && r.bottom >= window.innerHeight * 0.2 ? 100 : 0)
+            : Math.min(100, Math.max(0, (-r.top / total) * 100));
+          navLink.style.setProperty('--section-progress', `${pct.toFixed(1)}%`);
+          navLink.classList.toggle('is-active', activeSectionId === id);
+        }
+      });
+      const techRect = document.getElementById('section-technology').getBoundingClientRect();
+      document.getElementById('formatHud').classList.toggle('is-visible', techRect.top < window.innerHeight * 0.4 && techRect.bottom > window.innerHeight * 0.3);
+    }
+    window.addEventListener('scroll', updateActiveSectionOnScroll, { passive: true });
+
+    /* ==========================================================================
+       SECTION 0: LOCKED V1 OPENING 3D AUDITORIUM
+       (Pleated velvet curtains, gold fringe, center seats filled, dust motes)
+       ========================================================================== */
+    const openingSection = document.getElementById('opening');
+    const openCanvas = document.getElementById('openingTheatreCanvas');
+    const openRenderer = new THREE.WebGLRenderer({ canvas: openCanvas, antialias: true, powerPreference: 'high-performance' });
+    openRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    openRenderer.outputEncoding = THREE.sRGBEncoding;
+
+    const openScene = new THREE.Scene();
+    openScene.background = new THREE.Color(0x090A0E);
+    openScene.fog = new THREE.FogExp2(0x090A0E, 0.022);
+
+    const openCam = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 90);
+    const startCamPos = new THREE.Vector3(0, 4.65, 21.2);
+    const endCamPos = new THREE.Vector3(0, 2.55, 2.35);
+    const startLookAt = new THREE.Vector3(0, 3.65, -9.5);
+    const endLookAt = new THREE.Vector3(0, 3.55, -9.5);
+    const curStartL = -4.25, curStartR = 4.25, curOpenL = -9.45, curOpenR = 9.45;
+
+    let openStartTime = performance.now();
+    let openMouseX = 0, openMouseY = 0, openParallaxX = 0, openParallaxY = 0;
+
+    function createVelvetTex(baseHex, sheenHex) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, baseHex);
+      grad.addColorStop(0.5, sheenHex);
+      grad.addColorStop(1, baseHex);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 3200; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function buildPleatedCurtain(w, h, redTex, brassMat) {
+      const g = new THREE.Group();
+      const geo = new THREE.PlaneGeometry(w, h, 40, 16);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const nx = (pos.getX(i) + w / 2) / w;
+        pos.setZ(i, Math.sin(nx * Math.PI * 13) * 0.24 + Math.sin(nx * Math.PI * 26) * 0.06);
+      }
+      geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: redTex, color: 0x9c1a24, roughness: 0.82, side: THREE.DoubleSide })));
+      if (brassMat) {
+        const fringe = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, 0.34), brassMat);
+        fringe.position.set(0, -h / 2 + 0.07, 0.08);
+        g.add(fringe);
+      }
+      return g;
+    }
+
+    const openBlueVelvet = createVelvetTex('#16233E', '#233B6B');
+    const openRedVelvet = createVelvetTex('#78131A', '#A81C26');
+    const openSeatMat = new THREE.MeshStandardMaterial({ map: openBlueVelvet, color: 0x223966, roughness: 0.76, metalness: 0.06 });
+    const openBrassMat = new THREE.MeshStandardMaterial({ color: 0xD4A559, roughness: 0.32, metalness: 0.78 });
+    const openDarkMat = new THREE.MeshStandardMaterial({ color: 0x12141B, roughness: 0.85 });
+    const openCarpetMat = new THREE.MeshStandardMaterial({ color: 0x111521, roughness: 0.94 });
+
+    openScene.add(new THREE.HemisphereLight(0x3a558c, 0x1c1214, 0.72));
+    const screenBounceLight = new THREE.PointLight(0x9dc2f0, 2.4, 24, 1.5);
+    screenBounceLight.position.set(0, 3.6, -7.2);
+    openScene.add(screenBounceLight);
+    const openSpot = new THREE.SpotLight(0xffe4b5, 2.2, 36, Math.PI / 4.2, 0.65, 1.3);
+    openSpot.position.set(0, 11.5, 4);
+    openSpot.target.position.set(0, 3.2, -9.2);
+    openScene.add(openSpot, openSpot.target);
+
+    const openFrame = new THREE.Mesh(new THREE.BoxGeometry(11.4, 5.35, 0.3), new THREE.MeshStandardMaterial({ color: 0x07080a }));
+    openFrame.position.set(0, 3.7, -9.65);
+    openScene.add(openFrame);
+
+    const openScreenMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, emissive: 0xeef3fa, emissiveIntensity: 1.15, roughness: 0.88
+    });
+    const openScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.85, 4.82), openScreenMat);
+    openScreenMesh.position.set(0, 3.7, -9.48);
+    openScene.add(openScreenMesh);
+
+    const openApron = new THREE.Mesh(new THREE.BoxGeometry(18, 0.8, 2.2), openDarkMat);
+    openApron.position.set(0, 0.4, -8.8);
+    openScene.add(openApron);
+
+    const leftCurtain = buildPleatedCurtain(6.2, 7.6, openRedVelvet, openBrassMat);
+    const rightCurtain = buildPleatedCurtain(6.2, 7.6, openRedVelvet, openBrassMat);
+    leftCurtain.position.set(curStartL, 4.4, -8.35);
+    rightCurtain.position.set(curStartR, 4.4, -8.35);
+    openScene.add(leftCurtain, rightCurtain);
+
+    const openValance = new THREE.Mesh(new THREE.BoxGeometry(19, 1.35, 1.1), new THREE.MeshStandardMaterial({ color: 0x5c0e14 }));
+    openValance.position.set(0, 8.35, -8.1);
+    openScene.add(openValance);
+
+    const openFloor = new THREE.Mesh(new THREE.PlaneGeometry(21, 34), openCarpetMat);
+    openFloor.rotation.x = -Math.PI / 2;
+    openFloor.position.set(0, 0, 7);
+    openScene.add(openFloor);
+
+    const openStepMat = new THREE.MeshBasicMaterial({ color: 0xf2c96b });
+    function createOpenSeat(vip) {
+      const s = new THREE.Group();
+      const w = vip ? 1.18 : 0.76;
+      const h = vip ? 1.22 : 0.96;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.28), openSeatMat);
+      back.position.set(0, vip ? 0.92 : 0.76, 0.2);
+      back.rotation.x = -0.14;
+      s.add(back);
+      const hg = new THREE.CylinderGeometry(vip ? 0.22 : 0.15, vip ? 0.22 : 0.15, w * 0.96, 14);
+      hg.rotateZ(Math.PI / 2);
+      const head = new THREE.Mesh(hg, openSeatMat);
+      head.position.set(0, vip ? 1.5 : 1.22, 0.26);
+      s.add(head);
+      return s;
+    }
+
+    for (let r = 0; r < 11; r++) {
+      const z = -2.2 + r * 2.05;
+      const ty = r * 0.24;
+      [-1.18, 1.18].forEach((xl) => {
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.08), openStepMat);
+        sl.position.set(xl, ty + 0.06, z - 0.96);
+        openScene.add(sl);
+      });
+      if (r === 1) {
+        [-3.6, -2.15, -0.7, 0.7, 2.15, 3.6].forEach((x) => {
+          const s = createOpenSeat(true);
+          s.position.set(x, ty, z);
+          openScene.add(s);
+        });
+      } else if (r > 1) {
+        // Center seats filled across the middle
+        [-0.62, 0.62].forEach((cx) => {
+          const sC = createOpenSeat(false);
+          sC.position.set(cx, ty, z);
+          openScene.add(sC);
+        });
+        for (let c = 0; c < 6; c++) {
+          const xo = 1.95 + c * 1.12;
+          const sL = createOpenSeat(false); sL.position.set(-xo, ty, z); openScene.add(sL);
+          const sR = createOpenSeat(false); sR.position.set(xo, ty, z); openScene.add(sR);
+        }
+      }
+    }
+
+    const openBeamMat = new THREE.MeshBasicMaterial({ color: 0xffe9c2, transparent: true, opacity: 0.055, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const openBeam = new THREE.Mesh(new THREE.ConeGeometry(4.8, 18.5, 32, 1, true), openBeamMat);
+    openBeam.position.set(0, 6.2, -1.8);
+    openBeam.rotation.x = Math.PI / 2.65;
+    openScene.add(openBeam);
+
+    const openDustCount = 220;
+    const openDustPos = new Float32Array(openDustCount * 3);
+    const openDustSpeeds = new Float32Array(openDustCount);
+    for (let i = 0; i < openDustCount; i++) {
+      openDustPos[i * 3] = (Math.random() - 0.5) * 14;
+      openDustPos[i * 3 + 1] = 1.2 + Math.random() * 7.8;
+      openDustPos[i * 3 + 2] = -8.5 + Math.random() * 24;
+      openDustSpeeds[i] = 0.002 + Math.random() * 0.004;
+    }
+    const openDustGeo = new THREE.BufferGeometry();
+    openDustGeo.setAttribute('position', new THREE.BufferAttribute(openDustPos, 3));
+    openScene.add(new THREE.Points(openDustGeo, new THREE.PointsMaterial({ color: 0xf5cf76, size: 0.12, transparent: true, opacity: 0.65 })));
+
+    function updateOpeningCameraFov(w, h) {
+      const aspect = Math.max(0.5, w / Math.max(1, h));
+      openCam.aspect = aspect;
+      openCam.fov = aspect < 0.85 ? 64 : aspect < 1.25 ? 54 : 46;
+      openCam.updateProjectionMatrix();
+    }
+
+    function resetOpeningAnimation() {
+      openStartTime = performance.now();
+      openingSection.classList.remove('is-revealed');
+      if (reduceMotion) openingSection.classList.add('is-revealed');
+    }
+
+    document.getElementById('replayOpeningBtn').addEventListener('click', resetOpeningAnimation);
+    openingSection.addEventListener('mousemove', (e) => {
+      openMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      openMouseY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    /* ==========================================================================
+       SECTION 1: TECHNOLOGY THREE.JS SETUP
+       ========================================================================== */
+    const techScrollTrack = document.getElementById('techScrollTrack');
+    const expandingScreen = document.getElementById('expandingScreen');
+    const techSceneCanvas = document.getElementById('techSceneCanvas');
+    const techFxCanvas = document.getElementById('techFxCanvas');
+    const fxCtx = techFxCanvas.getContext('2d');
+    const waterSprayCanvas = document.getElementById('waterSprayOuterCanvas');
+    const waterCtx = waterSprayCanvas.getContext('2d');
+    const techSeatSilhouettes = document.getElementById('techSeatSilhouettes');
+
+    const TECH_STAGES = [
+      { hudName: 'Standard', hudRatio: '1.85:1', scaleBadge: '1.85:1 Standard', eyebrow: 'Stage 01 · Baseline', heading: 'Standard Digital Auditorium', body: 'A single flat digital canvas with surround sound—now challenged by multi-sensory formats.', spec: 'Aspect Ratio: 1.85:1', wDesk: 44, hDesk: 46, wMob: 82, hMob: 36, fov: 44, camY: 2.2, camZ: 12 },
+      { hudName: '4DX', hudRatio: '2.39:1 + FX', scaleBadge: '4DX Motion + FX', eyebrow: 'Stage 02 · Multi-Sensory', heading: '4DX Synchronized Motion', body: 'Hydraulic seats pitch with wind, fog, and water mist triggered right outside the screen frame.', spec: '4DX · Wind · Fog · Water · Motion', wDesk: 58, hDesk: 56, wMob: 88, hMob: 42, fov: 48, camY: 2.0, camZ: 10 },
+      { hudName: 'ScreenX', hudRatio: '270° 3-Wall', scaleBadge: '270° ScreenX', eyebrow: 'Stage 03 · Panoramic', heading: 'ScreenX Three-Wall Canvas', body: 'Key film sequences expand beyond the center screen onto both left and right auditorium walls.', spec: 'Format: 270° Panoramic', wDesk: 78, hDesk: 62, wMob: 94, hMob: 46, fov: 56, camY: 2.2, camZ: 9.5 },
+      { hudName: 'IMAX', hudRatio: '1.43:1 PLF', scaleBadge: '1.43:1 IMAX', eyebrow: 'Stage 04 · Large Format', heading: 'Floor-to-Ceiling IMAX', body: 'Towering vertical height fills peripheral vision with laser-sharp dual projection.', spec: 'Aspect Ratio: 1.43:1', wDesk: 68, hDesk: 78, wMob: 92, hMob: 58, fov: 50, camY: 2.6, camZ: 11 }
+    ];
+
+    const techRenderer = new THREE.WebGLRenderer({ canvas: techSceneCanvas, antialias: true });
+    techRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const techScene = new THREE.Scene();
+    techScene.background = new THREE.Color(0x16243f);
+    techScene.fog = new THREE.FogExp2(0x1e2c48, 0.016);
+    const techCam = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 140);
+    techScene.add(new THREE.HemisphereLight(0xffdfb0, 0x26395c, 0.95));
+    const techSun = new THREE.DirectionalLight(0xffdca0, 1.6);
+    techSun.position.set(14, 22, -28);
+    techScene.add(techSun);
+
+    const rocks = [];
+    const rockGeo = new THREE.BoxGeometry(4, 12, 6);
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x8a4536, roughness: 0.85 });
+    for (let i = 0; i < 20; i++) {
+      const m = new THREE.Mesh(rockGeo, rockMat);
+      m.position.set(i % 2 === 0 ? -9 : 9, 2, -10 - i * 7);
+      rocks.push(m);
+      techScene.add(m);
+    }
+
+    const jetGroup = new THREE.Group();
+    const jetBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 3.1, 14), new THREE.MeshStandardMaterial({ color: 0xc82330, roughness: 0.35 }));
+    jetBody.rotation.x = Math.PI / 2;
+    const jetWing = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.9), new THREE.MeshStandardMaterial({ color: 0xe2b45a, roughness: 0.35 }));
+    jetGroup.add(jetBody, jetWing);
+    jetGroup.position.set(0, 1.75, 4.2);
+    techScene.add(jetGroup);
+
+    const fxState = { motion: true, water: true, fog: true, wind: true };
+    const sprayMists = [];
+    let techSmoothProgress = 0;
+    let techCurrentStage = -1;
+    let isJumpingTechStage = false;
+    let lastScrollY = window.scrollY;
+    let scrollVelocity = 0;
+    const TECH_STAGE_PROGRESS_STOPS = [0, 0.28, 0.56, 0.84];
+
+    function applyTechStageUI(nearest, allowSfx) {
+      if (nearest === techCurrentStage) return;
+      techCurrentStage = nearest;
+      const st = TECH_STAGES[nearest];
+      document.getElementById('hudFormatName').textContent = st.hudName;
+      document.getElementById('hudRatio').textContent = st.hudRatio;
+      document.getElementById('scaleBadge').textContent = st.scaleBadge;
+      document.getElementById('stageEyebrow').textContent = st.eyebrow;
+      document.getElementById('stageHeading').textContent = st.heading;
+      document.getElementById('stageBody').textContent = st.body;
+      document.getElementById('stageSpec').textContent = st.spec;
+      document.getElementById('fxToggleBar').classList.toggle('is-visible', nearest === 1);
+      document.querySelectorAll('.hud-step-btn').forEach((b, i) => b.classList.toggle('is-active', i === nearest));
+      if (allowSfx) {
+        playFxTone(115 + nearest * 36, 175 + nearest * 48, 0.25, 0.035, 'triangle');
+      }
+    }
+
+    document.querySelectorAll('.fx-chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.fx;
+        fxState[k] = !fxState[k];
+        btn.classList.toggle('is-on', fxState[k]);
+        btn.setAttribute('aria-pressed', String(fxState[k]));
+      });
+    });
+
+    document.querySelectorAll('.hud-step-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.jump, 10);
+        const stopProg = TECH_STAGE_PROGRESS_STOPS[idx] ?? (idx / 3);
+        const maxS = Math.max(1, techScrollTrack.offsetHeight - window.innerHeight);
+
+        isJumpingTechStage = true;
+        techSmoothProgress = stopProg;
+        applyTechStageUI(idx, true);
+
+        window.scrollTo({
+          top: techScrollTrack.offsetTop + stopProg * maxS,
+          behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+
+        setTimeout(() => {
+          isJumpingTechStage = false;
+        }, 650);
+      });
+    });
+
+    document.getElementById('cropToggleBtn').addEventListener('click', (e) => {
+      const on = document.getElementById('standardRefOutline').classList.toggle('is-visible');
+      e.currentTarget.classList.toggle('is-active', on);
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+    });
+
+    const techPhotoInput = document.getElementById('techPhotoInput');
+    document.getElementById('uploadTechPhotoBtn').addEventListener('click', () => techPhotoInput.click());
+    techPhotoInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const img = document.getElementById('techCustomPhoto');
+      img.src = URL.createObjectURL(f);
+      img.classList.add('is-active');
+      showToast(`Previewing ${f.name} across screen sizes`);
+    });
+
+    function renderOuterWaterSpray(intensity) {
+      const vw = waterSprayCanvas.width;
+      const vh = waterSprayCanvas.height;
+      waterCtx.clearRect(0, 0, vw, vh);
+      if (reduceMotion || !fxState.water || intensity <= 0.05) {
+        sprayMists.length = 0;
+        return;
+      }
+
+      const rect = expandingScreen.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > vh) return;
+
+      waterCtx.save();
+      waterCtx.beginPath();
+      waterCtx.rect(0, 0, vw, vh);
+      waterCtx.rect(rect.left + 4, rect.top + 4, Math.max(0, rect.width - 8), Math.max(0, rect.height - 8));
+      waterCtx.clip('evenodd');
+
+      if (Math.random() < 0.35 * intensity || Math.abs(scrollVelocity) > 2) {
+        for (let i = 0; i < 8; i++) {
+          const fromLeft = Math.random() < 0.5;
+          sprayMists.push({
+            x: fromLeft ? Math.max(6, rect.left * 0.2) : vw - Math.max(6, (vw - rect.right) * 0.2),
+            y: rect.top + Math.random() * rect.height,
+            vx: fromLeft ? 2.8 + Math.random() * 4 : -(2.8 + Math.random() * 4),
+            vy: -1.5 + Math.random() * 2.2,
+            r: 2 + Math.random() * 4,
+            life: 1
+          });
+        }
+      }
+
+      for (let i = sprayMists.length - 1; i >= 0; i--) {
+        const p = sprayMists[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.life -= 0.022;
+        if (p.life <= 0) {
+          sprayMists.splice(i, 1);
+          continue;
+        }
+        waterCtx.fillStyle = `rgba(210, 238, 255, ${p.life * 0.55 * intensity})`;
+        waterCtx.beginPath();
+        waterCtx.arc(p.x, p.y, p.r * 1.8, 0, Math.PI * 2);
+        waterCtx.fill();
+      }
+      waterCtx.restore();
+    }
+
+    /* ==========================================================================
+       SECTION 3: TICKET TEAR -> REVEAL (3-TICKET DRIFT & 3D HOVER)
+       ========================================================================== */
+    const ticketGate = document.getElementById('ticketGate');
+    const businessSection = document.getElementById('section-business');
+    const businessArticleShell = document.getElementById('businessArticleShell');
+    const bizCanvas = document.getElementById('businessRevealCanvas');
+    const bizCtx = bizCanvas.getContext('2d');
+    const ticketStage3d = document.getElementById('ticketStage3d');
+    const cinemaTicketBtn = document.getElementById('cinemaTicketBtn');
+    const ticketBackOne = document.querySelector('.ticket-back-layer.back-one');
+    const ticketBackTwo = document.querySelector('.ticket-back-layer.back-two');
+    let isBusinessRevealed = false;
+    let isBusinessAnimating = false;
+    const fallingCurrencyBills = [];
+
+    function createBillSprite(tintHex, trimHex, symbolChar) {
+      const c = document.createElement('canvas');
+      c.width = 120;
+      c.height = 60;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = tintHex;
+      ctx.fillRect(0, 0, 120, 60);
+      ctx.strokeStyle = trimHex;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(6, 6, 108, 48);
+      ctx.fillStyle = trimHex;
+      ctx.beginPath();
+      ctx.ellipse(60, 30, 17, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = tintHex;
+      ctx.font = 'bold 20px Helvetica, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(symbolChar, 60, 31);
+      return c;
+    }
+
+    const currencySprites = [
+      createBillSprite('#2F6F4E', '#B6E6C9', '$'),
+      createBillSprite('#36588A', '#DCEBFF', '£'),
+      createBillSprite('#C4933B', '#FFF0C2', '₹')
+    ];
+
+    function spawnFallingCurrencies() {
+      const vw = bizCanvas.width || window.innerWidth;
+      const vh = bizCanvas.height || window.innerHeight;
+      for (let i = 0; i < 48; i++) {
+        const tier = i % 3;
+        fallingCurrencyBills.push({
+          sprite: currencySprites[tier],
+          x: Math.random() * vw,
+          y: -80 - Math.random() * (vh * 0.9),
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (tier === 0 ? 7.2 : tier === 1 ? 5.6 : 4.2) + Math.random() * 2.6,
+          scale: tier === 0 ? 0.95 + Math.random() * 0.35 : 0.65 + Math.random() * 0.3,
+          rot: (Math.random() - 0.5) * 1.1,
+          vRot: (Math.random() - 0.5) * 0.045,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.92
+        });
+      }
+    }
+
+    document.getElementById('toggle1909Btn').addEventListener('click', (e) => {
+      const on = document.getElementById('ref1909Frame').classList.toggle('is-visible');
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+    });
+
+    /* ==========================================================================
+       SECTION 4: THE HISTORY (ERAS DATA, CLICKABLE YEARS & MORPHING SCREEN)
+       ========================================================================== */
+    const HISTORY_ERAS = [
+      {
+        year: '1891–1895',
+        short: 'Silent',
+        format: 'Kinetoscope & Cinématographe',
+        ratio: 'Aspect Ratio: 1.33:1 (4:3)',
+        rival: 'Milestone: Public Projection',
+        heading: '1891–1895: Moving Pictures Enter the Room',
+        paragraph: 'Thomas Edison demonstrated the solo Kinetoscope in 1891 before the Lumière brothers projected films to a paying audience in Paris in 1895.',
+        arch: 'Peep-Box Parlours & Music Halls',
+        w: 290, h: 218, radius: '6px', screenX: false, bg: '#2A251E'
+      },
+      {
+        year: '1909–1932',
+        short: 'Palaces',
+        format: '35mm Sound & Technicolor',
+        ratio: 'Aspect Ratio: 1.37:1 (Academy)',
+        rival: 'Peak UK Visits: 31M / Week (1946)',
+        heading: '1909–1932: Talkies & Picture Palaces',
+        paragraph: 'Synchronized sound arrived with The Jazz Singer (1927), followed by three-colour Technicolor (1932) inside ornate 3,000-seat picture palaces.',
+        arch: '3,000-Seat Velvet Picture Palaces',
+        w: 320, h: 232, radius: '10px', screenX: false, bg: '#3B1E1B'
+      },
+      {
+        year: '1952–1955',
+        short: 'Widescreen',
+        format: 'Cinerama & CinemaScope',
+        ratio: 'Aspect Ratio: 2.59:1 Curved',
+        rival: 'Rival: Home Television',
+        heading: '1952–1955: Going Ultra-Wide vs. TV',
+        paragraph: 'When home television arrived, cinemas answered with Cinerama’s curved 2.59:1 screen (1952), CinemaScope (1953), and 70mm Todd-AO (1955).',
+        arch: 'Curved Panoramic Widescreen Halls',
+        w: 520, h: 205, radius: '18px / 8px', screenX: false, bg: '#1B2D48'
+      },
+      {
+        year: '1970s–1985',
+        short: 'IMAX',
+        format: '70mm IMAX & Multiplexes',
+        ratio: 'Aspect Ratio: 1.43:1 (IMAX)',
+        rival: 'Milestone: 1985 Multiplex Boom',
+        heading: '1970s–1985: Giant 70mm & Multiplexes',
+        paragraph: 'Towering 70mm IMAX turned cinema into a floor-to-ceiling spectacle, while the 1985 multiplex boom brought multi-screen venues to suburbs.',
+        arch: 'Floor-to-Ceiling IMAX & Multiplexes',
+        w: 420, h: 280, radius: '8px', screenX: false, bg: '#12294A'
+      },
+      {
+        year: '2000s',
+        short: 'Digital',
+        format: 'Digital 4K & 3D Revival',
+        ratio: 'Aspect Ratio: 1.85:1 / 2.39:1',
+        rival: 'Rival: Home Streaming (SVOD)',
+        heading: '2000s: Digital Projectors & Streaming',
+        paragraph: 'Digital projection replaced 35mm film reels and sparked a 3D revival just as subscription streaming arrived in living rooms.',
+        arch: 'All-Digital Multiplex Auditoriums',
+        w: 460, h: 240, radius: '10px', screenX: false, bg: '#221836'
+      },
+      {
+        year: '2009–2026',
+        short: '4DX/ScreenX',
+        format: '270° ScreenX + 4DX Motion',
+        ratio: 'Format: 270° 3-Wall + 4DX',
+        rival: 'Modern Era: Experiential Cinema',
+        heading: '2009–2026: Multi-Sensory Cinema',
+        paragraph: 'Modern theatres extend visuals across three auditorium walls while synchronizing motion seats, wind, fog, and scents.',
+        arch: '270° Panoramic + 4DX Recliner Halls',
+        w: 420, h: 235, radius: '10px', screenX: true, bg: '#3E141C'
+      }
+    ];
+
+    const historyScrollTrack = document.getElementById('historyScrollTrack');
+    const historyTrackGrid = document.getElementById('eraTrackGrid');
+    const morphingScreen = document.getElementById('morphingScreen');
+    const eraVisualCanvas = document.getElementById('eraVisualCanvas');
+    const evCtx = eraVisualCanvas.getContext('2d');
+    let currentHistoryEra = -1;
+    let isJumpingHistoryEra = false;
+
+    HISTORY_ERAS.forEach((era, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'era-step-btn';
+      btn.style.position = 'relative';
+      btn.style.zIndex = '10';
+      btn.innerHTML = `<span class="era-pip"></span><span class="era-year-txt">${era.year}</span><span class="era-name-txt">${era.short}</span>`;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isJumpingHistoryEra = true;
+        selectHistoryEra(idx);
+        const maxS = Math.max(1, historyScrollTrack.offsetHeight - window.innerHeight);
+        const trackTop = window.scrollY + historyScrollTrack.getBoundingClientRect().top;
+        const targetTop = trackTop + (idx / (HISTORY_ERAS.length - 1)) * maxS;
+        window.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+        setTimeout(() => { isJumpingHistoryEra = false; }, 650);
+      });
+      historyTrackGrid.appendChild(btn);
+    });
+
+    function selectHistoryEra(idx) {
+      if (idx === currentHistoryEra) return;
+      const prev = currentHistoryEra;
+      currentHistoryEra = idx;
+      const era = HISTORY_ERAS[idx];
+      const baseScale = window.innerWidth < 768 ? 0.62 : 1;
+      const heightScale = Math.min(1, Math.max(0.65, (window.innerHeight - 310) / 330));
+      const scale = baseScale * heightScale;
+
+      morphingScreen.style.width = `${Math.round(era.w * scale)}px`;
+      morphingScreen.style.height = `${Math.round(era.h * scale)}px`;
+      morphingScreen.style.borderRadius = era.radius;
+      document.getElementById('screenAssembly').classList.toggle('is-screenx', era.screenX);
+
+      document.getElementById('screenEraYear').textContent = era.year;
+      document.getElementById('screenEraFormat').textContent = era.format;
+      document.getElementById('ratioPill').textContent = era.ratio;
+      document.getElementById('rivalPill').textContent = era.rival;
+      document.getElementById('eraStoryHeading').textContent = era.heading;
+      document.getElementById('eraStoryParagraph').textContent = era.paragraph;
+      document.getElementById('asideArchVal').textContent = era.arch;
+
+      historyTrackGrid.querySelectorAll('.era-step-btn').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+
+      if (prev !== -1) {
+        playFxTone(180 + idx * 45, 320 + idx * 55, 0.24, 0.04, 'triangle');
+      }
+    }
+
+    /* ==========================================================================
+       SECTION 5: POPCORN BUCKET POINTER & BURSTING KERNEL EXPLOSION
+       ========================================================================== */
+    const popcornCanvas = document.getElementById('popcornBurstCanvas');
+    const popCtx = popcornCanvas.getContext('2d');
+    const popcornKernels = [];
+
+    function createPopcornKernelSprite() {
+      const c = document.createElement('canvas');
+      c.width = 48;
+      c.height = 48;
+      const ctx = c.getContext('2d');
+      const lobes = [
+        { x: 24, y: 18, r: 11 },
+        { x: 17, y: 27, r: 10 },
+        { x: 31, y: 27, r: 10 },
+        { x: 24, y: 29, r: 9 }
+      ];
+      lobes.forEach((l) => {
+        const g = ctx.createRadialGradient(l.x - 3, l.y - 3, 1, l.x, l.y, l.r);
+        g.addColorStop(0, '#FFFDF7');
+        g.addColorStop(0.62, '#FFE48F');
+        g.addColorStop(1, '#D89A32');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(176, 108, 28, 0.55)';
+      ctx.beginPath();
+      ctx.arc(24, 24, 4, 0, Math.PI * 2);
+      ctx.fill();
+      return c;
+    }
+    const popcornKernelSprite = createPopcornKernelSprite();
+
+    cinemaTicketBtn.addEventListener('click', () => {
+      if (isBusinessRevealed || isBusinessAnimating) return;
+      isBusinessAnimating = true;
+      ticketStage3d.classList.remove('is-hovering');
+      ticketGate.classList.add('is-tearing');
+      if (!reduceMotion) spawnFallingCurrencies();
+      playFxTone(280, 620, 0.25, 0.05, 'triangle');
+      setTimeout(() => {
+        isBusinessRevealed = true;
+        isBusinessAnimating = false;
+        ticketGate.classList.add('is-hidden');
+        businessSection.classList.remove('is-locked');
+        businessArticleShell.classList.remove('is-obscured');
+      }, 620);
+    });
+
+    document.getElementById('popcornArticleStrip').addEventListener('click', (e) => {
+      playFxTone(320, 740, 0.22, 0.055, 'triangle');
+      if (reduceMotion) return;
+      const cx = e.clientX || window.innerWidth * 0.35;
+      const cy = e.clientY || window.innerHeight * 0.5;
+      for (let i = 0; i < 64; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.65;
+        const spd = 5 + Math.random() * 14;
+        popcornKernels.push({
+          x: cx + (Math.random() - 0.5) * 20,
+          y: cy + (Math.random() - 0.5) * 20,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 4,
+          vy: Math.sin(ang) * spd - 4,
+          scale: 0.55 + Math.random() * 0.7,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          alpha: 1
+        });
+      }
+    });
+
+    /* ==========================================================================
+       CUSTOM CURSOR (RED LASER + POPCORN BUCKET + TICKET)
+       ========================================================================== */
+    (function initCursors() {
+      const isFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!isFine) return;
+      const dot = document.getElementById('laserDot');
+      const bloom = document.getElementById('laserBloom');
+      const popCursor = document.getElementById('popcornCursor');
+      const ticketCursor = document.getElementById('ticketCursor');
+      let mx = window.innerWidth / 2;
+      let my = window.innerHeight / 2;
+      let bx = mx;
+      let by = my;
+
+      document.addEventListener('mousemove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        dot.style.left = `${mx}px`;
+        dot.style.top = `${my}px`;
+        dot.style.opacity = '1';
+        bloom.style.opacity = '1';
+        popCursor.style.left = `${mx}px`;
+        popCursor.style.top = `${my}px`;
+        ticketCursor.style.left = `${mx}px`;
+        ticketCursor.style.top = `${my}px`;
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('#popcornArticleStrip')) {
+          document.body.classList.add('popcorn-cursor-active');
+        } else if (e.target.closest('.news-card')) {
+          document.body.classList.add('ticket-cursor-active');
+        } else if (e.target.closest('a, button')) {
+          bloom.classList.add('is-hovering');
+        }
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('#popcornArticleStrip')) {
+          const next = e.relatedTarget;
+          if (!next || !next.closest('#popcornArticleStrip')) {
+            document.body.classList.remove('popcorn-cursor-active');
+          }
+        }
+        if (e.target.closest('.news-card')) {
+          const next = e.relatedTarget;
+          if (!next || !next.closest('.news-card')) {
+            document.body.classList.remove('ticket-cursor-active');
+          }
+        }
+        if (e.target.closest('a, button')) bloom.classList.remove('is-hovering');
+      });
+
+      function tick() {
+        bx += (mx - bx) * 0.22;
+        by += (my - by) * 0.22;
+        bloom.style.left = `${bx}px`;
+        bloom.style.top = `${by}px`;
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    /* ==========================================================================
+       AUDIO & VOICEOVER CONTROLS + REDUCE MOTION
+       ========================================================================== */
+    let loungeLoopTimer = null;
+    let loungeStep = 0;
+    const loungeNotes = [220, 261.63, 329.63, 392, 329.63, 261.63];
+
+    function playLoungeNote(freq, type, duration, vol, filterFreq, attack = 0.03) {
+      if (!isAudioOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(vol, now + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      } catch (e) {}
+    }
+
+    function startProjectorLounge() {
+      if (loungeLoopTimer || !isAudioOn) return;
+      ensureAudioCtx();
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const trigger = () => {
+        if (!isAudioOn) return;
+        playLoungeNote(loungeNotes[loungeStep % loungeNotes.length], 'sine', 0.6, 0.038, 1200, 0.03);
+        if (loungeStep % 6 === 0) {
+          playLoungeNote(110, 'sine', 2.6, 0.065, 260, 0.25);
+        }
+        loungeStep++;
+      };
+      trigger();
+      loungeLoopTimer = setInterval(trigger, 440);
+    }
+
+    function stopProjectorLounge() {
+      if (loungeLoopTimer) {
+        clearInterval(loungeLoopTimer);
+        loungeLoopTimer = null;
+      }
+    }
+
+    globalAudioBtn.addEventListener('click', () => {
+      isAudioOn = !isAudioOn;
+      globalAudioBtn.classList.toggle('is-on', isAudioOn);
+      globalAudioBtn.setAttribute('aria-pressed', String(isAudioOn));
+      if (isAudioOn) {
+        ensureAudioCtx();
+        playFxTone(330, 520, 0.18, 0.04, 'sine');
+        startProjectorLounge();
+      } else {
+        stopProjectorLounge();
+      }
+    });
+
+    ['pointerdown', 'keydown', 'scroll'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (isAudioOn) {
+          ensureAudioCtx();
+          startProjectorLounge();
+        }
+      }, { passive: true });
+    });
+
+    globalVoBtn.addEventListener('click', () => {
+      if (isVoOn) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isVoOn = false;
+        globalVoBtn.classList.remove('is-on');
+        globalVoLabel.textContent = 'Voiceover';
+        return;
+      }
+      if (!('speechSynthesis' in window)) return;
+      const activeEl = document.getElementById(activeSectionId) || document.getElementById('opening');
+      const text = activeEl.innerText.replace(/\s+/g, ' ').slice(0, 900);
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.96;
+      u.onend = () => {
+        isVoOn = false;
+        globalVoBtn.classList.remove('is-on');
+        globalVoLabel.textContent = 'Voiceover';
+      };
+      isVoOn = true;
+      globalVoBtn.classList.add('is-on');
+      globalVoLabel.textContent = 'Playing';
+      window.speechSynthesis.speak(u);
+    });
+
+    reduceMotionBtn.addEventListener('click', () => {
+      reduceMotion = !reduceMotion;
+      document.body.classList.toggle('reduce-motion', reduceMotion);
+      reduceMotionBtn.setAttribute('aria-pressed', String(reduceMotion));
+      reduceMotionBtn.textContent = `Reduce Motion: ${reduceMotion ? 'On' : 'Off'}`;
+      if (reduceMotion) resetOpeningAnimation();
+    });
+
+    /* ==========================================================================
+       UNIFIED 60FPS RENDER LOOP & RESIZE HANDLER
+       ========================================================================== */
+    function handleAllResizes() {
+      const ow = openingSection.clientWidth || window.innerWidth;
+      const oh = openingSection.clientHeight || window.innerHeight;
+      updateOpeningCameraFov(ow, oh);
+      openRenderer.setSize(ow, oh, false);
+
+      waterSprayCanvas.width = window.innerWidth;
+      waterSprayCanvas.height = window.innerHeight;
+      bizCanvas.width = window.innerWidth;
+      bizCanvas.height = window.innerHeight;
+      popcornCanvas.width = window.innerWidth;
+      popcornCanvas.height = window.innerHeight;
+
+      const isMob = window.innerWidth < 768;
+      const refOut = document.getElementById('standardRefOutline');
+      refOut.style.width = `${isMob ? 78 : 44}vw`;
+      refOut.style.height = `${isMob ? 34 : 46}vh`;
+    }
+    window.addEventListener('resize', handleAllResizes);
+    document.addEventListener('fullscreenchange', handleAllResizes);
+    document.addEventListener('webkitfullscreenchange', handleAllResizes);
+
+    function mainAnimationLoop(now) {
+      requestAnimationFrame(mainAnimationLoop);
+      const tSec = now * 0.001;
+
+      // 1. Locked V1 Opening 3D Auditorium Dust & Dolly
+      if (!reduceMotion && openDustGeo) {
+        const pos = openDustGeo.attributes.position;
+        for (let i = 0; i < openDustCount; i++) {
+          let y = pos.getY(i) - openDustSpeeds[i];
+          if (y < 0.8) y = 8.8;
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      if (!reduceMotion) {
+        const elapsed = now - openStartTime;
+        if (elapsed < 1000) {
+          openCam.position.copy(startCamPos);
+          openCam.lookAt(startLookAt);
+          leftCurtain.position.x = curStartL;
+          rightCurtain.position.x = curStartR;
+          openScreenMat.emissiveIntensity = 1.2;
+          screenBounceLight.intensity = 2.4;
+          openBeamMat.opacity = 0.055;
+        } else if (elapsed < 3400) {
+          const p = (elapsed - 1000) / 2400;
+          const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          openCam.position.lerpVectors(startCamPos, endCamPos, e);
+          openCam.lookAt(new THREE.Vector3().lerpVectors(startLookAt, endLookAt, e));
+          leftCurtain.position.x = THREE.MathUtils.lerp(curStartL, curOpenL, e);
+          rightCurtain.position.x = THREE.MathUtils.lerp(curStartR, curOpenR, e);
+          const dimT = Math.max(0, (p - 0.58) / 0.42);
+          openScreenMat.emissiveIntensity = THREE.MathUtils.lerp(1.15, 0.92, dimT);
+          screenBounceLight.intensity = THREE.MathUtils.lerp(2.4, 1.4, dimT);
+          openBeamMat.opacity = THREE.MathUtils.lerp(0.055, 0.018, dimT);
+          if (p > 0.78) openingSection.classList.add('is-revealed');
+        } else {
+          openingSection.classList.add('is-revealed');
+          openParallaxX += (openMouseX * 0.45 - openParallaxX) * 0.05;
+          openParallaxY += (-openMouseY * 0.22 - openParallaxY) * 0.05;
+          openCam.position.set(
+            endCamPos.x + openParallaxX,
+            endCamPos.y + openParallaxY,
+            endCamPos.z
+          );
+          openCam.lookAt(endLookAt);
+        }
+      }
+      openRenderer.render(openScene, openCam);
+
+      // 2. Section 1 Scroll-Driven Corner Expansion & 4DX Shake
+      scrollVelocity = (window.scrollY - lastScrollY) * 0.35 + scrollVelocity * 0.75;
+      lastScrollY = window.scrollY;
+
+      const tr = techScrollTrack.getBoundingClientRect();
+      const maxTechS = Math.max(1, techScrollTrack.offsetHeight - window.innerHeight);
+      const rawTechTarget = Math.min(1, Math.max(0, -tr.top / maxTechS));
+      const mappedTechTarget = Math.min(1, rawTechTarget / 0.72);
+      if (!isJumpingTechStage) {
+        techSmoothProgress += (mappedTechTarget - techSmoothProgress) * (reduceMotion ? 1 : 0.14);
+      }
+
+      const scaled = techSmoothProgress * 3;
+      const idxA = Math.min(3, Math.floor(scaled));
+      const idxB = Math.min(3, idxA + 1);
+      const localT = scaled - idxA;
+      const nearest = Math.round(scaled);
+
+      if (!isJumpingTechStage) {
+        applyTechStageUI(nearest, tr.top < window.innerHeight && tr.bottom > 0);
+      }
+
+      const isMob = window.innerWidth < 768;
+      const stA = TECH_STAGES[idxA];
+      const stB = TECH_STAGES[idxB];
+      expandingScreen.style.width = `${(isMob ? stA.wMob + (stB.wMob - stA.wMob) * localT : stA.wDesk + (stB.wDesk - stA.wDesk) * localT).toFixed(2)}vw`;
+      expandingScreen.style.height = `${(isMob ? stA.hMob + (stB.hMob - stA.hMob) * localT : stA.hDesk + (stB.hDesk - stA.hDesk) * localT).toFixed(2)}vh`;
+
+      const rw = expandingScreen.clientWidth || 640;
+      const rh = expandingScreen.clientHeight || 360;
+      techRenderer.setSize(rw, rh, false);
+      techCam.aspect = rw / rh;
+      techCam.fov = stA.fov + (stB.fov - stA.fov) * localT;
+      techCam.updateProjectionMatrix();
+
+      if (!reduceMotion) {
+        rocks.forEach((m) => {
+          m.position.z += 0.22;
+          if (m.position.z > 22) m.position.z -= 151;
+        });
+        jetGroup.position.x = Math.sin(tSec * 1.2) * 1.1;
+        jetGroup.rotation.z = -Math.cos(tSec * 1.2) * 0.25;
+      }
+
+      const fourDxIntensity = Math.max(0, 1 - Math.abs(scaled - 1) * 1.45);
+      if (!reduceMotion && fxState.motion && fourDxIntensity > 0.03 && tr.top < window.innerHeight && tr.bottom > 0) {
+        const amp = (0.5 + Math.min(1.4, Math.abs(scrollVelocity) * 0.04)) * fourDxIntensity;
+        const sx = Math.sin(tSec * 24) * 5 * amp;
+        const sy = Math.cos(tSec * 29) * 4 * amp;
+        expandingScreen.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+        techSeatSilhouettes.style.transform = `translate3d(${(-sx * 1.3).toFixed(1)}px, 0, 0)`;
+        techCam.position.set(sx * 0.03, stA.camY + sy * 0.03, stA.camZ);
+      } else {
+        expandingScreen.style.transform = 'translate3d(0,0,0)';
+        techSeatSilhouettes.style.transform = 'translate3d(0,0,0)';
+        techCam.position.set(0, stA.camY + (stB.camY - stA.camY) * localT, stA.camZ + (stB.camZ - stA.camZ) * localT);
+      }
+      techCam.lookAt(0, 1.4, -18);
+      techRenderer.render(techScene, techCam);
+
+      const wingAlpha = Math.max(0, 1 - Math.abs(scaled - 2) * 1.55);
+      document.getElementById('wingLeft').style.opacity = wingAlpha.toFixed(2);
+      document.getElementById('wingRight').style.opacity = wingAlpha.toFixed(2);
+
+      fxCtx.clearRect(0, 0, rw, rh);
+      if (!reduceMotion && fxState.fog && fourDxIntensity > 0.05) {
+        const fg = fxCtx.createRadialGradient(rw * 0.2, rh * 0.9, 10, rw * 0.2, rh * 0.9, rw * 0.4);
+        fg.addColorStop(0, `rgba(220, 234, 250, ${0.28 * fourDxIntensity})`);
+        fg.addColorStop(1, 'rgba(220, 234, 250, 0)');
+        fxCtx.fillStyle = fg;
+        fxCtx.fillRect(0, 0, rw, rh);
+      }
+      renderOuterWaterSpray(tr.top < window.innerHeight && tr.bottom > 0 ? fourDxIntensity : 0);
+
+      // 3. Section 4 History Scroll Tracking & Screen Fill
+      const hr = historyScrollTrack.getBoundingClientRect();
+      const maxHistS = Math.max(1, historyScrollTrack.offsetHeight - window.innerHeight);
+      const histProg = Math.min(1, Math.max(0, -hr.top / maxHistS));
+      if (!isJumpingHistoryEra) {
+        selectHistoryEra(Math.min(5, Math.round(histProg * 5)));
+      }
+      const ew = morphingScreen.clientWidth || 300;
+      const eh = morphingScreen.clientHeight || 220;
+      if (eraVisualCanvas.width !== ew || eraVisualCanvas.height !== eh) {
+        eraVisualCanvas.width = ew;
+        eraVisualCanvas.height = eh;
+      }
+      evCtx.fillStyle = HISTORY_ERAS[Math.max(0, currentHistoryEra)].bg;
+      evCtx.fillRect(0, 0, ew, eh);
+
+      // 4. Section 5 Bursting Popcorn Animation
+      if (popcornKernels.length > 0) {
+        popCtx.clearRect(0, 0, popcornCanvas.width, popcornCanvas.height);
+        for (let i = popcornKernels.length - 1; i >= 0; i--) {
+          const k = popcornKernels[i];
+          k.x += k.vx;
+          k.y += k.vy;
+          k.vy += 0.42;
+          k.rot += k.vRot;
+          if (k.y > popcornCanvas.height * 0.82) k.alpha = Math.max(0, k.alpha - 0.045);
+          if (k.alpha <= 0 || k.y > popcornCanvas.height + 50) {
+            popcornKernels.splice(i, 1);
+            continue;
+          }
+          const size = 44 * k.scale;
+          popCtx.save();
+          popCtx.translate(k.x, k.y);
+          popCtx.rotate(k.rot);
+          popCtx.globalAlpha = k.alpha;
+          popCtx.drawImage(popcornKernelSprite, -size / 2, -size / 2, size, size);
+          popCtx.restore();
+        }
+      }
+
+      // 5. Section 3 Falling Currency Bills Animation
+      if (fallingCurrencyBills.length > 0) {
+        bizCtx.clearRect(0, 0, bizCanvas.width, bizCanvas.height);
+        for (let i = fallingCurrencyBills.length - 1; i >= 0; i--) {
+          const b = fallingCurrencyBills[i];
+          b.sway += 0.05;
+          b.x += b.vx + Math.sin(b.sway) * 1.4;
+          b.y += b.vy;
+          b.rot += b.vRot;
+          if (b.y > bizCanvas.height * 0.85) b.alpha = Math.max(0, b.alpha - 0.035);
+          if (b.alpha <= 0 || b.y > bizCanvas.height + 120) {
+            fallingCurrencyBills.splice(i, 1);
+            continue;
+          }
+          const w = b.sprite.width * b.scale;
+          const h = b.sprite.height * b.scale;
+          bizCtx.save();
+          bizCtx.translate(b.x, b.y);
+          bizCtx.rotate(b.rot);
+          bizCtx.globalAlpha = b.alpha;
+          bizCtx.drawImage(b.sprite, -w / 2, -h / 2, w, h);
+          bizCtx.restore();
+        }
+      }
+    }
+
+    window.onload = function () {
+      handleAllResizes();
+      selectHistoryEra(0);
+      updateActiveSectionOnScroll();
+      requestAnimationFrame(mainAnimationLoop);
+    };
+  </script>
+</body>
+</html>
