@@ -521,9 +521,6 @@
       <div class="feature-photo-frame">
         <img src="images/sec2-design-recliners.jpg" alt="Luxury cinema recliners with dining trays" onerror="this.style.display='none'" />
       </div>
-      <div class="feature-photo-frame">
-        <img src="./images/sec2-design-recliners.jpg" alt="Luxury cinema recliners with dining trays" onerror="this.style.display='none'" />
-      </div>
       <div class="pillars-grid">
         <div class="midnight-card pillar-card">
           <span class="pillar-kicker">Seating &amp; Projection</span>
@@ -588,9 +585,6 @@
       </div>
       <div class="feature-photo-frame">
         <img src="images/sec3-business-concessions.jpg" alt="Moviegoers enjoying popcorn and 3D glasses" onerror="this.style.display='none'" />
-      </div>
-      <div class="feature-photo-frame">
-        <img src="./images/sec3-business-concessions.jpg" alt="Moviegoers enjoying popcorn and 3D glasses" onerror="this.style.display='none'" />
       </div>
       <div class="kpi-grid">
         <div class="midnight-card kpi-card"><span class="kpi-eyebrow">Global · 2025</span><span class="kpi-number">US$497M</span><span class="pillar-text">CJ 4DPlex 4DX &amp; ScreenX box office across 80 countries.</span><span class="kpi-badge">+32% YoY</span></div>
@@ -1100,11 +1094,17 @@
     const popCtx = popcornCanvas.getContext('2d');
     const popcornKernels = [];
     document.getElementById('popcornArticleStrip').addEventListener('click', (e) => {
-      if (reduceMotion) return;
-      for (let i = 0; i < 42; i++) {
-        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sp = 5 + Math.random() * 11;
-        popcornKernels.push({ x: e.clientX || window.innerWidth * 0.4, y: e.clientY || window.innerHeight * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, alpha: 1 });
+      e.preventDefault();
+      const targetUrl = e.currentTarget.href;
+      if (!reduceMotion) {
+        for (let i = 0; i < 42; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sp = 5 + Math.random() * 11;
+          popcornKernels.push({ x: e.clientX || window.innerWidth * 0.4, y: e.clientY || window.innerHeight * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, alpha: 1 });
+        }
       }
+      setTimeout(() => {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }, 10);
     });
 
     // Cursors
